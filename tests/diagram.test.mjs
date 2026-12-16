@@ -7,35 +7,45 @@ import { join } from "node:path";
 import { diagram, imageKey } from "../mods/reviewer/diagram.js";
 import { createDiagramCache, LIMIT } from "../mods/reviewer/diagram-cache.js";
 
+const theme = { background: "#101010", foreground: "#eeeeee", accent: "#ff8800", border: "#555555", raised: "#222222", muted: "#999999" };
+
 test("the renderer bundle loads where there is no window, self or document (as in Herdr)", () => {
   for (const name of ["window", "self", "document"]) assert.equal(typeof globalThis[name], "undefined");
   assert.ok(diagram("flowchart LR\n A --> B", {}).width > 0);
 });
 
-test("flowchart SVG has concrete colors and no remote stylesheet", () => {
-  const graphic = diagram("flowchart LR\n A[Plan] --> B[Review]", { foreground: "#123456" });
+test("SVG carries the theme's concrete colors, no CSS variables, no style or remote stylesheet", () => {
+  const graphic = diagram("flowchart LR\n A[Plan] --> B[Review]", theme);
   assert.ok(graphic.width > 0 && graphic.height > 0);
   assert.match(graphic.svg, /Plan/);
-  assert.match(graphic.svg, /#123456/);
-  assert.doesNotMatch(graphic.svg, /@import|var\(--|<style/);
+  for (const hex of ["#eeeeee", "#222222", "#555555"]) assert.ok(graphic.svg.includes(hex), hex);
+  assert.doesNotMatch(graphic.svg, /@import|var\(|<style|style="[^"]*--/);
 });
 
-test("sequence, class and state diagrams render; other types and oversize sources fall back", () => {
-  assert.ok(diagram("sequenceDiagram\n A->>B: hi", {}));
-  assert.ok(diagram("classDiagram\n class A", {}));
-  assert.ok(diagram("stateDiagram-v2\n [*] --> A", {}));
-  assert.equal(diagram("gantt\n title Plan", {}), null);
-  assert.equal(diagram("%% note\n\n", {}), null);
-  assert.equal(diagram("flowchart LR\n" + " A --> B\n".repeat(1000), {}), null);
+test("an empty theme falls back to Pele's own defaults, still without variables", () => {
+  const graphic = diagram("flowchart LR\n A --> B", {});
+  assert.doesNotMatch(graphic.svg, /var\(/);
 });
 
-test("a diagram with nothing to draw falls back to source", () => {
-  assert.equal(diagram("flowchart LR\n", {}), null);
-  assert.equal(diagram("sequenceDiagram\n garbage line here", {}), null);
+test("the common diagram types render, and so do ones the old renderer skipped", () => {
+  for (const source of [
+    "sequenceDiagram\n A->>B: hi", "classDiagram\n class A", "stateDiagram-v2\n [*] --> A", "erDiagram\n A ||--o{ B : has",
+    "gantt\n title Plan\n dateFormat YYYY-MM-DD\n section S\n T :a1, 2026-01-01, 3d", 'pie title X\n "a": 3\n "b": 5',
+  ]) {
+    const graphic = diagram(source, theme);
+    assert.ok(graphic, source);
+    assert.doesNotMatch(graphic.svg, /var\(|<style/, source);
+  }
+});
+
+test("oversize and empty sources fall back to source; a syntax error throws", () => {
+  assert.equal(diagram("flowchart LR\n" + " A --> B\n".repeat(1000), theme), null);
+  assert.equal(diagram("flowchart LR\n", theme), null);
+  assert.throws(() => diagram("flowchart LR\n A --> ", theme));
 });
 
 test("the same diagram has the same key, a different one does not", () => {
-  const a = diagram("flowchart LR\n A --> B", {}).svg, b = diagram("flowchart LR\n A --> C", {}).svg;
+  const a = diagram("flowchart LR\n A --> B", theme).svg, b = diagram("flowchart LR\n A --> C", theme).svg;
   assert.equal(imageKey(a), imageKey(a));
   assert.notEqual(imageKey(a), imageKey(b));
 });
@@ -68,7 +78,7 @@ test("the diagram cache keeps at most LIMIT real files and empties the older one
   assert.equal(JSON.parse(readFileSync(join(dir, "index.json"), "utf8")).length, LIMIT);
 });
 
-test("ELK layout works where setTimeout throws, as in Herdr's shell", () => {
+test("the renderer works where setTimeout throws, as in Herdr's shell", () => {
   const code = `globalThis.setTimeout = () => { throw new Error("setTimeout is not available"); };
     const { diagram } = await import(${JSON.stringify(new URL("../mods/reviewer/diagram.js", import.meta.url).href)});
     const nl = String.fromCharCode(10);
