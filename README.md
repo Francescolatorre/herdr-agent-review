@@ -47,7 +47,8 @@ in [LICENSE](LICENSE); see [Versions](#versions) for how its releases are counte
   frontmatter, headings, paragraphs, lists, tables and code blocks each
   appear as a block with its line range, and **Comment** on a block comments
   on those lines. A Mermaid fence (flowchart, state, sequence, class, ER,
-  XY chart) is drawn as a diagram, rendered locally; **Source** shows its
+  Gantt, pie, XY chart and the other types Pele draws) is drawn as a
+  diagram, rendered locally; **Source** shows its
   text, and a diagram that cannot be drawn stays as source. A diagram is
   fitted to the panel's width (not below 60%); a wider one scrolls sideways,
   and **Actual size** shows it unscaled. **Pop out** opens the diagram in its
