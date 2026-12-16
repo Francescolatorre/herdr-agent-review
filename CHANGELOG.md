@@ -8,6 +8,14 @@ behaviour).
 This is a fork of Reviewer by Vytas Gavelis (MIT). It counts its own releases from
 0.1.0; the original's 0.1.0 to 0.6.0 are different releases.
 
+## [0.4.0](https://github.com/Francescolatorre/herdr-agent-review/compare/v0.3.0...v0.4.0) (2026-12-16)
+
+
+### Features
+
+* render Mermaid diagrams with Pele ([be8ae86](https://github.com/Francescolatorre/herdr-agent-review/commit/be8ae8647255b90658fc0d650841948211732a47))
+* render Mermaid diagrams with Pele ([f1d5577](https://github.com/Francescolatorre/herdr-agent-review/commit/f1d55777e30992af67118d8950a80b6a1ad28568))
+
 ## [0.3.0](https://github.com/Francescolatorre/herdr-agent-review/compare/v0.2.0...v0.3.0) (2026-11-26)
 
 
